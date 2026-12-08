@@ -15,7 +15,7 @@ All numbers come from the result tables in [results/tables](results/tables), whi
 writes. The test year is 2024.
 
 - **Large misses can be flagged, modestly.** A random forest reaches a PR-AUC of 0.138 (95%
-  bootstrap interval 0.110 to 0.176) against a base rate of 0.079, about 1.7 times better than
+  bootstrap interval 0.110 to 0.176) against a base rate of 0.079, 1.74 times better than
   guessing. Its ROC-AUC is 0.647.
 - **The signal holds across years.** Tested year by year (walk-forward and leave-one-year-out), the
   random forest's lift over the base rate stays between 1.70 and 2.17.
