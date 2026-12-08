@@ -1,0 +1,3 @@
+model,best_params,valid_pr_auc,test_pr_auc,test_roc_auc
+Random forest,"{'min_samples_leaf': 20, 'max_features': 'sqrt'}",0.20822117632659193,0.1332392124439834,0.6384014629948365
+XGBoost,"{'max_depth': 5, 'learning_rate': 0.03}",0.2054035718446785,0.12746154658866402,0.6408745697074011

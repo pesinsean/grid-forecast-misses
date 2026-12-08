@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forecast-misses"
+version = "1.0.0"
+description = "Explaining when U.S. grid operators' day-ahead load forecasts miss badly, with ML and SHAP (EIA-930, 2019-2024)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Sean Pesin" }]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.4",
+    "xgboost>=2.0",
+    "shap>=0.45",
+    "matplotlib>=3.10",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff"]
+# only for scripts/make_diagrams.py (state map in Appendix A2)
+diagrams = ["pyshp", "plotly-geo"]
+
+[project.scripts]
+forecast-misses = "forecast_misses.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=forecast_misses --cov-report=term-missing"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# the course notebook is kept as submitted (plus text edits), not linted
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+# X and Z are the usual names for feature matrices
+"src/forecast_misses/models.py" = ["N806"]
+"src/forecast_misses/explain.py" = ["N806"]
+# drawing script: long label strings, zips over fixed-length lists
+"scripts/*" = ["E501", "B905"]

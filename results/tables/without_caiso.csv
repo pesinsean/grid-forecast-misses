@@ -1,0 +1,8 @@
+setup,model,pr_auc,roc_auc
+Base rate (6 regions),-,0.07211319032405294,0.5
+"(a) original models, CAISO days removed from test",Logistic regression,0.1274885681192689,0.6436550088103258
+"(a) original models, CAISO days removed from test",Random forest,0.1288085387893435,0.657362381465316
+"(a) original models, CAISO days removed from test",Neural network (MLP),0.07264121409742857,0.49453012633322335
+"(a) original models, CAISO days removed from test",XGBoost,0.11315363438421347,0.6263332233339768
+(b) retrained without CAISO,Logistic regression,0.12027105970677487,0.6316941353739252
+(b) retrained without CAISO,Random forest,0.13297764461414602,0.6629785750309762

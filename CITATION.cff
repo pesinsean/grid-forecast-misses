@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+title: "When Grid Forecasts Miss: explaining day-ahead load forecast misses across seven U.S. ISOs, 2019-2024"
+type: software
+authors:
+  - family-names: Pesin
+    given-names: Sean
+version: 1.0.0
+date-released: 2026-12-08
+license: MIT
+repository-code: "https://github.com/pesinsean/grid-forecast-misses"
+keywords:
+  - load forecasting
+  - electricity
+  - EIA-930
+  - machine learning
+  - SHAP

@@ -1,0 +1,13 @@
+model,params,valid_pr_auc
+Random forest,"{'min_samples_leaf': 5, 'max_features': 'sqrt'}",0.20529599155424894
+Random forest,"{'min_samples_leaf': 5, 'max_features': 0.5}",0.19473912866563275
+Random forest,"{'min_samples_leaf': 20, 'max_features': 'sqrt'}",0.20822117632659193
+Random forest,"{'min_samples_leaf': 20, 'max_features': 0.5}",0.19630745099462638
+Random forest,"{'min_samples_leaf': 50, 'max_features': 'sqrt'}",0.1991166740637826
+Random forest,"{'min_samples_leaf': 50, 'max_features': 0.5}",0.20223455804866058
+XGBoost,"{'max_depth': 2, 'learning_rate': 0.03}",0.18410952609854675
+XGBoost,"{'max_depth': 2, 'learning_rate': 0.1}",0.18901144817519075
+XGBoost,"{'max_depth': 3, 'learning_rate': 0.03}",0.19146013679051377
+XGBoost,"{'max_depth': 3, 'learning_rate': 0.1}",0.18851520212311457
+XGBoost,"{'max_depth': 5, 'learning_rate': 0.03}",0.2054035718446785
+XGBoost,"{'max_depth': 5, 'learning_rate': 0.1}",0.20234024529177475
