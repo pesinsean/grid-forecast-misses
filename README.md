@@ -7,7 +7,8 @@ This project compares each operator's published day-ahead demand forecast with a
 the seven U.S. ISOs and RTOs (CAISO, ERCOT, PJM, MISO, NYISO, ISO-NE, SPP) from 2019 to 2024. It
 then trains machine learning models to predict *large misses* and explains them with SHAP. It
 began as my final project for ENV 514 (Environmental Machine Learning) at Duke University, fall
-2026. The full paper is in [docs/paper.pdf](docs/paper.pdf).
+2026. The full paper is in [docs/paper.pdf](docs/paper.pdf), and the course notebook, with my
+interpretation of each step, is in [notebooks](notebooks/ENV_514_Final_Project.ipynb).
 
 ## Key findings
 
@@ -107,6 +108,7 @@ tests/                 unit tests on synthetic data
 results/tables/        result tables (CSV) from the 2024 test run
 results/figures/       figures 1 to 12
 docs/paper.pdf         final course paper
+notebooks/             course notebook (Google Colab), with interpretation
 docs/figures/          appendix diagrams A1 to A3
 scripts/               diagram script
 ```
