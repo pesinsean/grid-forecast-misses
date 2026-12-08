@@ -1,0 +1,136 @@
+# When Grid Forecasts Miss
+
+Which days do U.S. grid operators' day-ahead load forecasts miss badly, and can weather and recent
+forecast performance flag those days in advance?
+
+This project compares each operator's published day-ahead demand forecast with actual demand for
+the seven U.S. ISOs and RTOs (CAISO, ERCOT, PJM, MISO, NYISO, ISO-NE, SPP) from 2019 to 2024. It
+then trains machine learning models to predict *large misses* and explains them with SHAP. It
+began as my final project for ENV 514 (Environmental Machine Learning) at Duke University, fall
+2026. The full paper is in [docs/paper.pdf](docs/paper.pdf).
+
+## Key findings
+
+All numbers come from the result tables in [results/tables](results/tables), which the pipeline
+writes. The test year is 2024.
+
+- **Large misses can be flagged, modestly.** A random forest reaches a PR-AUC of 0.138 (95%
+  bootstrap interval 0.110 to 0.176) against a base rate of 0.079, about 1.7 times better than
+  guessing. Its ROC-AUC is 0.647.
+- **The signal holds across years.** Tested year by year (walk-forward and leave-one-year-out), the
+  random forest's lift over the base rate stays between 1.70 and 2.17.
+- **The size of a miss is much harder to predict than whether one happens.** No regression model
+  does better than an R² of about zero on the 2024 peak-hour error.
+- **Recent accuracy and weather drive the predictions.** The largest SHAP contributions come from
+  the forecast's recent 7-day accuracy, cloud cover, precipitation, the region and the season.
+- **Operators lean in different directions.** Demand came in above the forecast on 87.2% of days in
+  NYISO and 76.2% in PJM, but on only 12.8% of days in MISO.
+- **CAISO has a growing midday gap.** In April and May, CAISO's average error at hour ending 13
+  went from -0.6% in 2019 to +23.5% in 2024. This analysis does not explain the cause.
+
+![Direction of forecast bias by region](results/figures/fig12_bias_direction.png)
+
+## Data
+
+Both sources are public. See [DATA_SOURCES.md](DATA_SOURCES.md) for licenses, units and time zones.
+
+- **EIA-930 six-month BALANCE files** (U.S. Energy Information Administration): hourly demand and
+  day-ahead demand forecast for each balancing authority.
+- **Open-Meteo historical weather API** (ERA5-based reanalysis): hourly weather for three large
+  cities per region, averaged with equal weights.
+
+The raw files take about 550 MB, so they are not in this repository. The download step fetches them.
+
+## Method
+
+1. **Daily errors.** For each region and day, take the error at the hour of actual peak demand:
+   (actual - forecast) / actual x 100. Positive means demand came in above the forecast.
+2. **Cleaning.** Drop hours where forecast/demand is outside 0.5 to 2, days with fewer than 20
+   usable hours, days off by more than 25% at the peak, months whose mean error exceeds 8%, and
+   ERCOT's Winter Storm Uri load-shed week.
+3. **Label.** A large miss is a day whose absolute peak-hour error is above that region's 90th
+   percentile in 2019 to 2022 (from 2.96% in ISO-NE to 7.32% in SPP).
+4. **Features.** 27 features: temperature, dew point, humidity, wind, cloud, solar radiation,
+   rain, snow, heating and cooling degree days, day-over-day weather changes, calendar, region, and lagged forecast errors
+   (lagged two days, so they would be known in time).
+5. **Models.** Logistic and ridge regression, random forest, XGBoost and a neural network (MLP).
+   Train on 2019 to 2022, tune on 2023, test once on 2024 (15,220 region-days in all).
+6. **Explanation and checks.** SHAP values from XGBoost, k-means clustering of miss days into five
+   types, weekly-block bootstrap intervals, a run without CAISO, a tuning grid, model ensembles,
+   and walk-forward and leave-one-year-out tests.
+
+## How to run
+
+Requires Python 3.11 or newer.
+
+```bash
+pip install -e ".[dev]"
+forecast-misses all          # or one step: download, dataset, models, explain
+```
+
+Steps:
+
+| Step | Reads | Writes |
+|---|---|---|
+| `download` | EIA and Open-Meteo websites | `data/raw/` |
+| `dataset` | `data/raw/` | `data/interim/daily.csv`, `hourly.csv.gz` |
+| `models` | `data/interim/daily.csv` | `results/tables/` |
+| `explain` | `data/interim/`, `results/tables/` | `results/figures/`, more tables |
+
+Outputs go under the current folder. Set `FORECAST_MISSES_ROOT` to use another one. Weather CSVs
+saved from the Open-Meteo website also work: put them anywhere under `data/`, and each is matched
+to the nearest configured city.
+
+Run the tests and lint with:
+
+```bash
+pytest --doctest-modules src tests
+ruff check . && ruff format --check .
+```
+
+The tests use small synthetic data, so they need no downloads. CI runs them on Python 3.11 to 3.13.
+
+The appendix diagrams in [docs/figures](docs/figures) come from `scripts/make_diagrams.py`, which
+needs `pip install -e ".[diagrams]"`.
+
+### Reproducibility
+
+The package is a cleaned-up version of the course scripts. Run on the same raw files, it gives the
+same daily dataset and the same values in all 18 original result tables. The figures match too,
+except for a changed title on Figure 3 and the random jitter in the SHAP beeswarm (Figure 6).
+
+## Repository layout
+
+```
+src/forecast_misses/   config, download, dataset, models, explain, style, cli
+tests/                 unit tests on synthetic data
+results/tables/        result tables (CSV) from the 2024 test run
+results/figures/       figures 1 to 12
+docs/paper.pdf         final course paper
+docs/figures/          appendix diagrams A1 to A3
+scripts/               diagram script
+```
+
+## Limitations
+
+- The weather is from three cities per region, equally weighted, not load-weighted.
+- EIA-930 data are as reported by each operator and include reporting errors, which the cleaning
+  rules only partly catch.
+- The models see daily weather, not the weather forecast the operator had when making its forecast.
+- The test is one year (2024). The year-by-year checks help, but extreme events are still rare.
+
+## Use of AI
+
+I used generative AI throughout this project, mainly Claude, with Gemini in Google Colab for coding
+help. Claude wrote most of the analysis code, proposed the cleaning rules, drew the appendix
+diagrams, and turned the course scripts into this package, tests and README. I chose the topic and
+scope, downloaded the data, ran and checked the analysis, and wrote the interpretation and the
+paper. The full statement is on the last page of [the paper](docs/paper.pdf).
+
+## Citation
+
+See [CITATION.cff](CITATION.cff).
+
+## License
+
+Code: MIT (see [LICENSE](LICENSE)). Data: see [DATA_SOURCES.md](DATA_SOURCES.md).
