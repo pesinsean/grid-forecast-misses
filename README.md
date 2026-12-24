@@ -128,11 +128,8 @@ scripts/               diagram script
 
 ## Use of AI
 
-I used generative AI throughout this project, mainly Claude, with Gemini in Google Colab for coding
-help. Claude wrote most of the analysis code, proposed the cleaning rules, drew the appendix
-diagrams, and turned the course scripts into this package, tests and README. I chose the topic and
-scope, downloaded the data, ran and checked the analysis, and wrote the interpretation and the
-paper. The full statement is on the last page of [the paper](docs/paper.pdf).
+Sean Pesin and Claude built this project together. The paper and the notebook each end with an AI
+statement.
 
 ## Citation
 
