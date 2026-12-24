@@ -1,5 +1,7 @@
 # When Grid Forecasts Miss
 
+[![CI](https://github.com/pesinsean/grid-forecast-misses/actions/workflows/ci.yml/badge.svg)](https://github.com/pesinsean/grid-forecast-misses/actions/workflows/ci.yml)
+
 Which days do U.S. grid operators' day-ahead load forecasts miss badly, and can weather and recent
 forecast performance flag those days in advance?
 
@@ -69,6 +71,9 @@ pip install -e ".[dev]"
 forecast-misses all          # or one step: download, dataset, models, explain
 ```
 
+To install the exact versions CI uses, add `-c requirements-lock.txt` to the first command. The
+published results were made before these versions were pinned, so a rerun could differ slightly.
+
 Steps:
 
 | Step | Reads | Writes |
@@ -121,18 +126,14 @@ scripts/               diagram script
 - The models see daily weather, not the weather forecast the operator had when making its forecast.
 - The test is one year (2024). The year-by-year checks help, but extreme events are still rare.
 
-## Use of AI
-
-I used generative AI throughout this project, mainly Claude, with Gemini in Google Colab for coding
-help. Claude wrote most of the analysis code, proposed the cleaning rules, drew the appendix
-diagrams, and turned the course scripts into this package, tests and README. I chose the topic and
-scope, downloaded the data, ran and checked the analysis, and wrote the interpretation and the
-paper. The full statement is on the last page of [the paper](docs/paper.pdf).
-
 ## Citation
 
 See [CITATION.cff](CITATION.cff).
 
 ## License
 
-Code: MIT (see [LICENSE](LICENSE)). Data: see [DATA_SOURCES.md](DATA_SOURCES.md).
+Sean Pesin and Claude built this project together.
+
+- **Code:** MIT. See [LICENSE](LICENSE).
+- **Paper, figures and written interpretation:** CC BY 4.0. See [docs/LICENSE](docs/LICENSE).
+- **Data:** each source keeps its own terms. See [DATA_SOURCES.md](DATA_SOURCES.md).
