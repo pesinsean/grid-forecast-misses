@@ -47,7 +47,7 @@ def synthetic_daily():
             d[c] = rng.normal(0, 3, n)
         d["t_anom"] = rng.normal(0, 4, n)
         d["holiday"] = 0
-        d["weekday"] = d["date"].dt.dayofweek
+        d["weekday"] = d["date"].dt.day_of_week
         d["weekend"] = (d["weekday"] >= 5).astype(int)
         d["month"] = d["date"].dt.month
         d["month_sin"] = np.sin(2 * np.pi * d["month"] / 12)

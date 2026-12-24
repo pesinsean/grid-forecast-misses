@@ -8,9 +8,11 @@ from forecast_misses.dataset import (
     available_weather,
     daily_errors,
     label,
+    load_eia_hourly,
     load_weather_daily,
     num,
     parse_openmeteo_csv,
+    read_eia_file,
 )
 
 
@@ -149,3 +151,24 @@ def test_browser_csv_is_matched_to_nearest_city(tmp_root):
     assert row["precip"] == 1.5
     assert row["solar"] == pytest.approx(0.4)  # 400 Wh/m2 -> 0.4 kWh/m2
     assert row["hdd"] == pytest.approx(18.3 - 3.0)
+
+
+def test_eia_file_uses_adjusted_demand_and_known_regions(tmp_path):
+    p = tmp_path / "EIA930_BALANCE_2020_Jan_Jun.csv"
+    p.write_text(
+        "Balancing Authority,Data Date,Hour Number,Demand Forecast (MW),Demand (MW),"
+        "Demand (MW) (Adjusted)\n"
+        'PJM,01/02/2020,1,"90,000","999,999","91,000"\n'
+        'PJM,01/02/2020,2,"90,000","92,000",\n'
+        'DUK,01/02/2020,1,"10,000","10,000","10,000"\n',
+        encoding="utf-8",
+    )
+    df = read_eia_file(p)
+    assert df["ba"].tolist() == ["PJM", "PJM"]
+    assert df["demand"].tolist() == [91000.0, 92000.0]  # adjusted first, then as reported
+    assert df["date"].eq(pd.Timestamp("2020-01-02")).all()
+
+
+def test_missing_eia_files_give_a_clear_error(tmp_root):
+    with pytest.raises(FileNotFoundError, match="run the download step first"):
+        load_eia_hourly()

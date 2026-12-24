@@ -12,6 +12,9 @@ began as my final project for ENV 514 (Environmental Machine Learning) at Duke U
 2026. The full paper is in [docs/paper.pdf](docs/paper.pdf), and the course notebook, with my
 interpretation of each step, is in [notebooks](notebooks/ENV_514_Final_Project.ipynb).
 
+**[See the results page](https://pesinsean.github.io/grid-forecast-misses/)** for a short, visual
+summary.
+
 ## Key findings
 
 All numbers come from the result tables in [results/tables](results/tables), which the pipeline
@@ -94,10 +97,15 @@ pytest --doctest-modules src tests
 ruff check . && ruff format --check .
 ```
 
-The tests use small synthetic data, so they need no downloads. CI runs them on Python 3.11 to 3.13.
+The tests use small synthetic data, so they need no downloads. One of them runs the dataset, models
+and explain steps end to end. CI runs them on Python 3.11 to 3.13.
 
 The appendix diagrams in [docs/figures](docs/figures) come from `scripts/make_diagrams.py`, which
 needs `pip install -e ".[diagrams]"`.
+
+The results page, `docs/index.html`, is written from the tables in `results/tables`. After changing
+them or `scripts/page_template.html`, run `python scripts/build_page.py`. A test fails if the page is
+out of date.
 
 ### Reproducibility
 
@@ -109,13 +117,14 @@ except for a changed title on Figure 3 and the random jitter in the SHAP beeswar
 
 ```
 src/forecast_misses/   config, download, dataset, models, explain, style, cli
-tests/                 unit tests on synthetic data
+tests/                 unit tests and an end-to-end run on synthetic data
 results/tables/        result tables (CSV) from the 2024 test run
 results/figures/       figures 1 to 12
+docs/index.html        results page
 docs/paper.pdf         final course paper
 notebooks/             course notebook (Google Colab), with interpretation
 docs/figures/          appendix diagrams A1 to A3
-scripts/               diagram script
+scripts/               diagram script and results page builder
 ```
 
 ## Limitations

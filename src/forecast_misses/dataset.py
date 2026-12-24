@@ -136,7 +136,7 @@ def parse_openmeteo_csv(path: Path) -> list[tuple[float, float, pd.DataFrame]]:
 
     Returns a list of (latitude, longitude, hourly DataFrame).
     """
-    lines = open(path, encoding="utf-8").read().splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     split = next(
         i
         for i, ln in enumerate(lines)
@@ -257,7 +257,7 @@ def add_features(d: pd.DataFrame) -> pd.DataFrame:
         lambda s: s.shift(1).rolling(7, min_periods=4).min()
     )
     # Anomaly vs normal for this time of year; the normal uses training years only
-    d["doy"] = d["date"].dt.dayofyear.clip(upper=365)
+    d["doy"] = d["date"].dt.day_of_year.clip(upper=365)
     tr = d[d["date"].dt.year.isin(TRAIN_YEARS)]
     clim = []
     for ba, grp in tr.groupby("ba"):
@@ -275,7 +275,7 @@ def add_features(d: pd.DataFrame) -> pd.DataFrame:
     # Calendar
     hol = USFederalHolidayCalendar().holidays(f"{min(YEARS)}-01-01", f"{max(YEARS)}-12-31")
     d["holiday"] = d["date"].isin(hol).astype(int)
-    d["weekday"] = d["date"].dt.dayofweek
+    d["weekday"] = d["date"].dt.day_of_week
     d["weekend"] = (d["weekday"] >= 5).astype(int)
     d["month"] = d["date"].dt.month
     d["month_sin"] = np.sin(2 * np.pi * d["month"] / 12)

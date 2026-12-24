@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>When grid forecasts miss</title>
+    <meta
+      name="description"
+      content="Which days do U.S. grid operators' demand forecasts miss badly, and can weather help spot them? Results for seven regions, 2019 to 2024."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;800&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #14161c);
+        --ink: light-dark(#15171d, #eef0f5);
+        --mut: light-dark(#535866, #a9afbf);
+        --line: light-dark(#d9dce4, #333846);
+        --hero: light-dark(#a9c4ff, #1c2f63);
+        --c1: light-dark(#1b3fc4, #7d9bff);
+        --c3: light-dark(#d1331a, #ff8a73);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 'Work Sans',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .w {
+        max-width: 1200px;
+        margin: auto;
+        padding-inline: clamp(16px, 4vw, 48px);
+      }
+      h1,
+      h2 {
+        font-weight: 800;
+        line-height: 1.1;
+        margin: 0;
+        text-wrap: balance;
+        letter-spacing: -0.015em;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 56px);
+        max-width: 17em;
+      }
+      h2 {
+        font-size: clamp(25px, 3.1vw, 35px);
+      }
+      p {
+        margin: 0;
+        max-width: 66ch;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--c1);
+        outline-offset: 2px;
+      }
+      header {
+        background: var(--hero);
+        padding-block: clamp(30px, 5vw, 54px);
+      }
+      .kick {
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .sub {
+        font-size: clamp(18px, 2vw, 21px);
+        margin-top: 16px;
+        max-width: 44em;
+      }
+      section {
+        padding-block: clamp(40px, 5.5vw, 70px);
+      }
+      section + section {
+        border-top: 1px solid var(--line);
+      }
+      .g {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: clamp(28px, 5vw, 64px);
+      }
+      .st {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      ul {
+        margin: 0;
+        padding-left: 21px;
+        display: grid;
+        gap: 10px;
+        max-width: 70ch;
+      }
+      .note {
+        font-size: 15px;
+        color: var(--mut);
+      }
+      .bar {
+        margin-bottom: 14px;
+      }
+      .bar p {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        max-width: none;
+        margin-bottom: 4px;
+      }
+      b {
+        font-variant-numeric: tabular-nums;
+      }
+      .tr {
+        position: relative;
+        height: 24px;
+        background: color-mix(in srgb, var(--line) 45%, transparent);
+      }
+      .tr i {
+        display: block;
+        height: 100%;
+        background: var(--c1);
+      }
+      .tr u {
+        position: absolute;
+        top: 11px;
+        height: 2px;
+        background: var(--c3);
+      }
+      .dot {
+        display: grid;
+        grid-template-columns: 70px 1fr 48px;
+        gap: 12px;
+        align-items: center;
+        padding-block: 7px;
+      }
+      .dot b {
+        text-align: right;
+      }
+      .ln {
+        position: relative;
+        height: 18px;
+        background: linear-gradient(var(--mut), var(--mut)) 50% 0 / 1px 100% no-repeat;
+      }
+      .ln i {
+        position: absolute;
+        top: 7px;
+        height: 4px;
+        background: var(--k);
+      }
+      .ln u {
+        position: absolute;
+        top: 1px;
+        width: 16px;
+        height: 16px;
+        margin-left: -8px;
+        border-radius: 50%;
+        background: var(--k);
+      }
+      .hi {
+        --k: var(--c3);
+      }
+      .lo {
+        --k: var(--c1);
+      }
+      .ends {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        max-width: none;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      footer {
+        background: light-dark(#15171d, #0b0c10);
+        color: #eef0f5;
+        padding-block: 40px;
+      }
+      @media (max-width: 860px) {
+        .g {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 480px) {
+        table {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="w">
+        <p class="kick">Day-ahead demand forecasts in seven U.S. grid regions, 2019 to 2024</p>
+        <h1>Bad forecast days can be spotted, but only modestly</h1>
+        <p class="sub">
+          Grid operators predict tomorrow's electricity demand every day. A model using weather and recent
+          forecast accuracy picks out the days they miss badly {{LIFT}} times better than guessing.
+        </p>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="w g">
+          <div class="st">
+            <h2>What the best model caught in 2024</h2>
+            <p>
+              There were {{MISSES}} large misses in {{DAYS}} region-days. The random forest flagged {{FLAGGED}}
+              days and caught {{CAUGHT}} of the misses, or {{RECALL}}.
+            </p>
+            <p>
+              Most flags were false alarms. {{PRECISION}} of flagged days turned out to be large misses,
+              compared with {{BASE}} of all days.
+            </p>
+            <p>
+              Guessing how big a miss will be is much harder. The best model's R² was {{BEST_R2}}, no better
+              than predicting the average.
+            </p>
+            <p class="note">
+              A large miss is a day when the error at the hour of peak demand is bigger than on 90% of that
+              region's days in 2019 to 2022.
+            </p>
+          </div>
+          <div>
+            {{MODEL_BARS}}
+            <p class="note">
+              Precision-recall AUC on 2024, a year the models never trained on. Higher is better. The thin red
+              line is the 95% range.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="w g">
+          <div class="st">
+            <h2>Each operator leans its own way</h2>
+            <p>
+              In New York, demand came in above the forecast on {{NYISO}} of days. In MISO, which covers much
+              of the Midwest, that happened on only {{MISO}} of days. A forecast with no lean would sit at 50%.
+            </p>
+            <p class="note">
+              Share of days when demand at the peak hour was above the forecast. {{REGION_DAYS}} region-days,
+              2019 to 2024, after removing reporting errors and the February 2021 Texas blackout week.
+            </p>
+          </div>
+          <div>
+            {{BIAS_ROWS}}
+            <p class="note ends"><span>Forecast usually too high</span><span style="text-align: right">Forecast usually too low</span></p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="w g">
+          <div class="st">
+            <h2>What the predictions lean on</h2>
+            <p>
+              The strongest clue is how well the forecast has done over the past week. Clouds and rain come
+              next. These are patterns the XGBoost model uses, not proof of what causes a miss.
+            </p>
+            <p class="note">Average size of each input's effect on the prediction (mean absolute SHAP value), 2024.</p>
+          </div>
+          <div>{{DRIVER_BARS}}</div>
+        </div>
+      </section>
+      <section>
+        <div class="w g">
+          <div class="st">
+            <h2>It holds up in other years</h2>
+            <p>
+              Trained only on earlier years, the random forest beat guessing in every year tested. Counting
+              tests that hold out one year and train on the rest, it was {{LIFT_LO}} to {{LIFT_HI}} times
+              better than guessing.
+            </p>
+          </div>
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Tested on</th>
+                  <th>Trained on</th>
+                  <th>Large misses</th>
+                  <th>Better than guessing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{YEAR_ROWS}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="w st">
+          <h2>What to keep in mind</h2>
+          <ul>
+            <li>
+              The models see the weather that actually happened, not the weather forecast an operator had the
+              day before. Real use would be harder.
+            </li>
+            <li>Weather comes from three cities per region, weighted equally.</li>
+            <li>Operators report the data themselves, and the cleaning rules only catch some of the errors.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="w st">
+        <h2>About this project</h2>
+        <p>
+          This began as a final project for ENV 514 (Environmental Machine Learning) at Duke University in fall
+          2026. Sean Pesin and Claude built it together.
+        </p>
+        <p>
+          <a href="paper.pdf">Read the paper</a><br />
+          <a href="https://github.com/pesinsean/grid-forecast-misses">Code, tests and result tables on GitHub</a>
+        </p>
+        <p>
+          Data: <a href="https://www.eia.gov/electricity/gridmonitor/">U.S. Energy Information Administration</a>
+          (EIA-930) and <a href="https://open-meteo.com/">Open-Meteo</a> historical weather (CC BY 4.0).
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
