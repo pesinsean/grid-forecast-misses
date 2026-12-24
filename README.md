@@ -126,16 +126,13 @@ scripts/               diagram script
 - The models see daily weather, not the weather forecast the operator had when making its forecast.
 - The test is one year (2024). The year-by-year checks help, but extreme events are still rare.
 
-## Use of AI
-
-Sean Pesin and Claude built this project together. The paper and the notebook each end with an AI
-statement.
-
 ## Citation
 
 See [CITATION.cff](CITATION.cff).
 
 ## License
+
+Sean Pesin and Claude built this project together.
 
 - **Code:** MIT. See [LICENSE](LICENSE).
 - **Paper, figures and written interpretation:** CC BY 4.0. See [docs/LICENSE](docs/LICENSE).
