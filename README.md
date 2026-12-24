@@ -1,5 +1,7 @@
 # When Grid Forecasts Miss
 
+[![CI](https://github.com/pesinsean/grid-forecast-misses/actions/workflows/ci.yml/badge.svg)](https://github.com/pesinsean/grid-forecast-misses/actions/workflows/ci.yml)
+
 Which days do U.S. grid operators' day-ahead load forecasts miss badly, and can weather and recent
 forecast performance flag those days in advance?
 
@@ -69,6 +71,9 @@ pip install -e ".[dev]"
 forecast-misses all          # or one step: download, dataset, models, explain
 ```
 
+To install the exact versions CI uses, add `-c requirements-lock.txt` to the first command. The
+published results were made before these versions were pinned, so a rerun could differ slightly.
+
 Steps:
 
 | Step | Reads | Writes |
@@ -135,4 +140,6 @@ See [CITATION.cff](CITATION.cff).
 
 ## License
 
-Code: MIT (see [LICENSE](LICENSE)). Data: see [DATA_SOURCES.md](DATA_SOURCES.md).
+- **Code:** MIT. See [LICENSE](LICENSE).
+- **Paper, figures and written interpretation:** CC BY 4.0. See [docs/LICENSE](docs/LICENSE).
+- **Data:** each source keeps its own terms. See [DATA_SOURCES.md](DATA_SOURCES.md).
