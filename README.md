@@ -7,13 +7,19 @@ forecast performance flag those days in advance?
 
 This project compares each operator's published day-ahead demand forecast with actual demand for
 the seven U.S. ISOs and RTOs (CAISO, ERCOT, PJM, MISO, NYISO, ISO-NE, SPP) from 2019 to 2024. It
-then trains machine learning models to predict *large misses* and explains them with SHAP. It
-began as my final project for ENV 514 (Environmental Machine Learning) at Duke University, fall
-2026. The full paper is in [docs/paper.pdf](docs/paper.pdf), and the course notebook, with my
-interpretation of each step, is in [notebooks](notebooks/ENV_514_Final_Project.ipynb).
+then trains machine learning models to predict *large misses* and explains them with SHAP.
 
 **[See the results page](https://pesinsean.github.io/grid-forecast-misses/)** for a short, visual
 summary.
+
+## Background
+
+This was my final project for Environmental Machine Learning (ENV 514) at Duke, and I did it alone. I submitted it in December 2026.
+
+- **Paper:** [When Grid Forecasts Miss](docs/paper.pdf), December 8, 2026
+- **Notebook:** [the course notebook](notebooks/ENV_514_Final_Project.ipynb), with my interpretation of each step
+
+After the class I turned the course scripts into this package, with tests and a results page.
 
 ## Key findings
 
@@ -64,6 +70,14 @@ The raw files take about 550 MB, so they are not in this repository. The downloa
 6. **Explanation and checks.** SHAP values from XGBoost, k-means clustering of miss days into five
    types, weekly-block bootstrap intervals, a run without CAISO, a tuning grid, model ensembles,
    and walk-forward and leave-one-year-out tests.
+
+## Check against published numbers
+
+PJM reports its own forecast error, so I compared one month. For December 2024, PJM gives an average error of 1.52% at the peak hour. The data here gives 1.87% for the same month. PJM's figure uses the forecast it had at 6 pm the day before, and EIA's file doesn't say when its forecast was made, so a gap is expected.
+
+I checked one month for one of the seven regions. The other regions haven't been compared with their operators' own figures.
+
+PJM's figure is from its [January 2025 operating metrics](https://www.pjm.com/-/media/DotCom/committees-groups/committees/oc/2025/20250109/20250109-item-08---operating-metrics.pdf).
 
 ## How to run
 
@@ -141,7 +155,7 @@ See [CITATION.cff](CITATION.cff).
 
 ## License
 
-Sean Pesin and Claude built this project together.
+Built with Claude.
 
 - **Code:** MIT. See [LICENSE](LICENSE).
 - **Paper, figures and written interpretation:** CC BY 4.0. See [docs/LICENSE](docs/LICENSE).
