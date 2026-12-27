@@ -20,7 +20,7 @@ DRIVERS = {  # the page's wording for the top features in shap_importance.csv
     "abs_err_lag2_7d": "How accurate the forecast has been lately",
     "cloud": "Cloud cover",
     "precip": "Rain and snow",
-    "ba": "Which region it is",
+    "d_tmean": "Temperature change since yesterday",
     "month_cos": "Time of year",
     "tmin": "Overnight low temperature",
 }
