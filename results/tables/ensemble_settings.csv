@@ -1,8 +1,8 @@
 ,value
 rf_weight_chosen_on_2023,0.4
-stacker_coef_Logistic regression,0.2633294450103439
-stacker_coef_Random forest,0.9552918100812361
-stacker_coef_Neural network (MLP),0.06491932548225202
-stacker_coef_XGBoost,0.010434847061284003
-rank_corr_RF_XGBoost_2024,0.7933524893562939
-rank_corr_RF_logistic_2024,0.6205694971904708
+stacker_coef_Logistic regression,0.28828512505977705
+stacker_coef_Random forest,0.9003251516954616
+stacker_coef_Neural network (MLP),0.02154569326208753
+stacker_coef_XGBoost,0.27583102535236176
+rank_corr_RF_XGBoost_2024,0.7816715626431823
+rank_corr_RF_logistic_2024,0.6286252075669341

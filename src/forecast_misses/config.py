@@ -97,6 +97,11 @@ DAY_ANOMALY_PCT = 25  # a single day off by more than this at the peak = reporti
 MONTH_ANOMALY_PCT = 8  # a month whose mean peak-hour error exceeds this = reporting anomaly
 LARGE_MISS_PCTL = 0.90  # large miss = |peak-hour error| above the region's 90th pct (train years)
 
+# Hours by which a region's forecast is stamped early in EIA-930. Each hour of demand is paired
+# with the forecast stamped this many hours before it. PJM's forecast lines up with its demand
+# better this way in 71 of the 72 months from 2019 to 2024 (all-hours error 2.40%, not 3.63%).
+FORECAST_SHIFT_HOURS = {"PJM": 1}
+
 # Known load-shedding emergencies: reported demand is curtailed, not true demand.
 # These days are kept in the dataset but excluded from modeling and from the figures.
 LOAD_SHED_DAYS = {

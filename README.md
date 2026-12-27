@@ -26,19 +26,25 @@ After the class I turned the course scripts into this package, with tests and a 
 All numbers come from the result tables in [results/tables](results/tables), which the pipeline
 writes. The test year is 2024.
 
-- **Large misses can be flagged, modestly.** A random forest reaches a PR-AUC of 0.138 (95%
-  bootstrap interval 0.110 to 0.176) against a base rate of 0.079, 1.74 times better than
-  guessing. Its ROC-AUC is 0.647.
+- **Large misses can be flagged, modestly.** A random forest reaches a PR-AUC of 0.134 (95%
+  bootstrap interval 0.103 to 0.176) against a base rate of 0.074, 1.82 times better than
+  guessing. Its ROC-AUC is 0.662.
 - **The signal holds across years.** Tested year by year (walk-forward and leave-one-year-out), the
-  random forest's lift over the base rate stays between 1.70 and 2.17.
+  random forest's lift over the base rate stays between 1.81 and 2.40.
 - **The size of a miss is much harder to predict than whether one happens.** No regression model
   does better than an R² of about zero on the 2024 peak-hour error.
 - **Recent accuracy and weather drive the predictions.** The largest SHAP contributions come from
-  the forecast's recent 7-day accuracy, cloud cover, precipitation, the region and the season.
+  the forecast's recent 7-day accuracy, precipitation, cloud cover, the overnight low
+  temperature and the season.
 - **Operators lean in different directions.** Demand came in above the forecast on 87.2% of days in
-  NYISO and 76.2% in PJM, but on only 12.8% of days in MISO.
+  NYISO and 62.6% in PJM, but on only 12.8% of days in MISO.
 - **CAISO has a growing midday gap.** In April and May, CAISO's average error at hour ending 13
   went from -0.6% in 2019 to +23.5% in 2024. This analysis does not explain the cause.
+
+**Corrected in December 2026.** PJM's forecast in the EIA files is stamped one hour early relative
+to its demand, and the first version of these results did not allow for that. See
+[PJM's forecast hour](#pjms-forecast-hour). The paper and the course notebook are kept as
+submitted, so their PJM and model numbers are the older ones.
 
 ![Direction of forecast bias by region](results/figures/fig12_bias_direction.png)
 
@@ -55,25 +61,44 @@ The raw files take about 550 MB, so they are not in this repository. The downloa
 
 ## Method
 
-1. **Daily errors.** For each region and day, take the error at the hour of actual peak demand:
+1. **Hour alignment.** Pair each hour of PJM demand with the forecast stamped one hour earlier.
+   The other six regions are used as reported.
+2. **Daily errors.** For each region and day, take the error at the hour of actual peak demand:
    (actual - forecast) / actual x 100. Positive means demand came in above the forecast.
-2. **Cleaning.** Drop hours where forecast/demand is outside 0.5 to 2, days with fewer than 20
+3. **Cleaning.** Drop hours where forecast/demand is outside 0.5 to 2, days with fewer than 20
    usable hours, days off by more than 25% at the peak, months whose mean error exceeds 8%, and
    ERCOT's Winter Storm Uri load-shed week.
-3. **Label.** A large miss is a day whose absolute peak-hour error is above that region's 90th
+4. **Label.** A large miss is a day whose absolute peak-hour error is above that region's 90th
    percentile in 2019 to 2022 (from 2.96% in ISO-NE to 7.32% in SPP).
-4. **Features.** 27 features: temperature, dew point, humidity, wind, cloud, solar radiation,
+5. **Features.** 27 features: temperature, dew point, humidity, wind, cloud, solar radiation,
    rain, snow, heating and cooling degree days, day-over-day weather changes, calendar, region, and lagged forecast errors
    (lagged two days, so they would be known in time).
-5. **Models.** Logistic and ridge regression, random forest, XGBoost and a neural network (MLP).
-   Train on 2019 to 2022, tune on 2023, test once on 2024 (15,220 region-days in all).
-6. **Explanation and checks.** SHAP values from XGBoost, k-means clustering of miss days into five
+6. **Models.** Logistic and ridge regression, random forest, XGBoost and a neural network (MLP).
+   Train on 2019 to 2022, tune on 2023, test once on 2024 (15,219 region-days in all).
+7. **Explanation and checks.** SHAP values from XGBoost, k-means clustering of miss days into five
    types, weekly-block bootstrap intervals, a run without CAISO, a tuning grid, model ensembles,
    and walk-forward and leave-one-year-out tests.
 
+## PJM's forecast hour
+
+In 71 of the 72 months from 2019 to 2024, PJM's demand is closer to the forecast stamped one hour
+earlier than to the forecast stamped the same hour. The abstract of a
+[December 2026 preprint](https://www.researchsquare.com/article/rs-12158831/v1) also reports a
+one-hour offset for PJM. ERCOT, MISO, NYISO, ISO-NE and SPP fit best with no shift in every month.
+
+| PJM, 2019 to 2024 | As reported | Shifted one hour |
+|---|---|---|
+| Average error, all hours | 3.63% | 2.40% |
+| Average error at the peak hour | 2.26% | 1.91% |
+| Days with demand above the forecast | 76.2% | 62.6% |
+| Large misses | 209 | 193 |
+
+The data doesn't show whether the demand or the forecast carries the wrong hour. CAISO fits better
+with the same shift in 30 of 72 months. The cause is unknown, so CAISO is left as reported.
+
 ## Check against published numbers
 
-PJM reports its own forecast error, so I compared one month. For December 2024, PJM gives an average error of 1.52% at the peak hour. The data here gives 1.87% for the same month. PJM's figure uses the forecast it had at 6 pm the day before, and EIA's file doesn't say when its forecast was made, so a gap is expected.
+PJM reports its own forecast error, so I compared one month. For December 2024, PJM gives an average error of 1.52% at the peak hour. The data here gives 1.55% for the same month, or 1.87% without the one-hour shift. PJM's figure uses the forecast it had at 6 pm the day before, and EIA's file doesn't say when its forecast was made, so a small gap is expected.
 
 I checked one month for one of the seven regions. The other regions haven't been compared with their operators' own figures.
 
@@ -89,7 +114,7 @@ forecast-misses all          # or one step: download, dataset, models, explain
 ```
 
 To install the exact versions CI uses, add `-c requirements-lock.txt` to the first command. The
-published results were made before these versions were pinned, so a rerun could differ slightly.
+published results were made with these versions on Python 3.13.
 
 Steps:
 
@@ -123,9 +148,13 @@ out of date.
 
 ### Reproducibility
 
-The package is a cleaned-up version of the course scripts. Run on the same raw files, it gives the
-same daily dataset and the same values in all 18 original result tables. The figures match too,
-except for a changed title on Figure 3 and the random jitter in the SHAP beeswarm (Figure 6).
+The package is a cleaned-up version of the course scripts. Before the PJM correction, it gave the
+same daily dataset and the same values in all 18 original result tables on the same raw files.
+
+The current results differ from the paper for two reasons: the PJM correction, and newer library
+versions. To separate them, I reran the uncorrected code with the current versions. The daily
+errors matched exactly, and the random forest scored 0.138 on PR-AUC, the same as in the paper. XGBoost
+moved more, from 0.117 to 0.107.
 
 ## Repository layout
 

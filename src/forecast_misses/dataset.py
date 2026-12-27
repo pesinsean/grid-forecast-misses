@@ -24,6 +24,7 @@ from .config import (
     BAS,
     CITIES,
     DAY_ANOMALY_PCT,
+    FORECAST_SHIFT_HOURS,
     LARGE_MISS_PCTL,
     LOAD_SHED_DAYS,
     MIN_VALID_HOURS,
@@ -77,6 +78,19 @@ def read_eia_file(path: Path) -> pd.DataFrame:
     return df
 
 
+def align_forecast(h: pd.DataFrame) -> pd.DataFrame:
+    """Move early-stamped forecasts to the hour they describe (see ``FORECAST_SHIFT_HOURS``).
+
+    Works on row order, because the EIA files have one row for every hour, also on the days
+    when the clocks change. The first hours of the series are left without a forecast.
+    """
+    h = h.sort_values(["ba", "date", "hour"]).reset_index(drop=True)
+    for ba, hours in FORECAST_SHIFT_HOURS.items():
+        rows = h["ba"] == ba
+        h.loc[rows, "forecast"] = h.loc[rows, "forecast"].shift(hours)
+    return h
+
+
 def load_eia_hourly() -> pd.DataFrame:
     files = sorted(
         {p.name: p for p in find_data_files() if p.name.startswith("EIA930_BALANCE_")}.values()
@@ -92,6 +106,7 @@ def load_eia_hourly() -> pd.DataFrame:
         print(f"  read {f.name}: {len(df):,} rows")
     h = pd.concat(frames, ignore_index=True)
     h = h[h["date"].dt.year.isin(YEARS)].drop_duplicates(["ba", "date", "hour"])
+    h = align_forecast(h)
     return h[["ba", "date", "hour", "forecast", "demand", "demand_raw"]]
 
 

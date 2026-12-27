@@ -5,6 +5,7 @@ from conftest import hourly_day
 
 from forecast_misses.dataset import (
     add_features,
+    align_forecast,
     available_weather,
     daily_errors,
     label,
@@ -31,6 +32,22 @@ def test_peak_hour_error_sign_and_value():
     assert row["peak_hour"] == 18
     assert row["peak_err"] == pytest.approx((200 - 190) / 200 * 100)  # +5%, positive
     assert row["anomaly"] == 0
+
+
+def test_pjm_forecast_is_moved_one_hour_later_and_other_regions_are_not():
+    demand = np.arange(100.0, 124.0)
+    days = [
+        hourly_day(ba, date, demand, demand + 1000 * i)
+        for ba in ("PJM", "MISO")
+        for i, date in enumerate(("2020-06-01", "2020-06-02"))
+    ]
+    out = align_forecast(pd.concat(days, ignore_index=True)).set_index(["ba", "date", "hour"])
+    f = out["forecast"]
+    assert np.isnan(f["PJM", pd.Timestamp("2020-06-01"), 1])  # nothing before the first hour
+    assert f["PJM", pd.Timestamp("2020-06-01"), 18] == 116.0  # was stamped hour 17
+    assert f["PJM", pd.Timestamp("2020-06-02"), 1] == 123.0  # hour 24 of the day before
+    assert f["MISO", pd.Timestamp("2020-06-01"), 18] == 117.0  # unchanged
+    assert out["demand"].tolist() == list(demand) * 4
 
 
 def test_bad_hours_are_dropped_and_short_days_removed():

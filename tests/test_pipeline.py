@@ -80,7 +80,10 @@ def test_dataset_step_covers_every_region_and_year(pipeline):
     assert set(d["ba"]) == set(BAS)
     assert set(d["year"]) == set(YEARS)
     assert not d.duplicated(["ba", "date"]).any()
-    assert d["valid_hours"].eq(24).all()
+    # PJM's forecast is moved one hour later, so its very first hour has none
+    first_pjm = (d["ba"] == "PJM") & (d["date"] == d["date"].min())
+    assert d.loc[first_pjm, "valid_hours"].tolist() == [23]
+    assert d.loc[~first_pjm, "valid_hours"].eq(24).all()
 
 
 def test_every_figure_and_table_is_written(pipeline):
